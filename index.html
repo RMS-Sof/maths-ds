@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30 Math Concepts in Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #050a12;
+    --surface: #0b1220;
+    --card: #0f1929;
+    --border: rgba(0, 220, 180, 0.15);
+    --accent: #00dcb4;
+    --accent2: #f0a500;
+    --accent3: #ff6b6b;
+    --text: #e8f0ff;
+    --muted: #6b82a0;
+    --grid: rgba(0, 220, 180, 0.04);
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Radial glow */
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,220,180,0.06) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulseGlow 6s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  }
+
+  /* ─── Progress bar ─── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    z-index: 100;
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  /* ─── Header ─── */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px 0;
+  }
+
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .slide-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .slide-counter span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ─── Navigation dots ─── */
+  #dot-nav {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    z-index: 50;
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0.4;
+  }
+
+  .dot.active {
+    background: var(--accent);
+    opacity: 1;
+    box-shadow: 0 0 8px var(--accent);
+    transform: scale(1.4);
+  }
+
+  .dot:hover { opacity: 0.8; transform: scale(1.2); }
+
+  /* ─── Main slide area ─── */
+  #slides-container {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 80px 80px 60px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(30px);
+    transition: opacity 0.55s cubic-bezier(.4,0,.2,1), transform 0.55s cubic-bezier(.4,0,.2,1);
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+  }
+
+  .slide.exit-up {
+    opacity: 0;
+    transform: translateY(-30px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  /* ─── Slide content ─── */
+  .slide-inner {
+    max-width: 860px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .slide-inner.full-width {
+    grid-template-columns: 1fr;
+    text-align: center;
+    max-width: 760px;
+  }
+
+  /* ─── Left column ─── */
+  .slide-left {}
+
+  .concept-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .concept-number::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 60px;
+  }
+
+  h1.concept-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 18px;
+    font-weight: 400;
+  }
+
+  h1.concept-title em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .category-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid rgba(240,165,0,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .concept-desc {
+    font-size: 15px;
+    line-height: 1.75;
+    color: #8da8c8;
+    margin-bottom: 22px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 400;
+  }
+
+  /* Key insight box */
+  .insight {
+    background: rgba(0, 220, 180, 0.06);
+    border-left: 2px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: rgba(0,220,180,0.9);
+    font-family: 'Space Mono', monospace;
+    line-height: 1.6;
+  }
+
+  /* ─── Right column: formula card ─── */
+  .formula-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .formula-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,220,180,0.08) 0%, transparent 70%);
+  }
+
+  .formula-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .formula {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1.5;
+    margin-bottom: 20px;
+    word-break: break-word;
+    text-shadow: 0 0 30px rgba(0,220,180,0.3);
+  }
+
+  .formula sub, .formula sup {
+    font-size: 0.6em;
+  }
+
+  .var-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .var-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .var-list .var-sym {
+    font-family: 'DM Serif Display', serif;
+    color: var(--accent2);
+    min-width: 36px;
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  .var-list .var-def {
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* Visual accent (decorative big number) */
+  .big-icon {
+    position: absolute;
+    bottom: 12px; right: 18px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 80px;
+    color: rgba(0,220,180,0.04);
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* ─── Title slide ─── */
+  .title-slide-inner {
+    text-align: center;
+    max-width: 700px;
+  }
+
+  .title-pretag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0.8;
+  }
+
+  h1.title-main {
+    font-family: 'DM Serif Display', serif;
+    font-size: 68px;
+    line-height: 1.05;
+    font-weight: 400;
+    margin-bottom: 10px;
+  }
+
+  h1.title-main em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .title-sub {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 480px;
+    margin: 20px auto 40px;
+  }
+
+  .title-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    max-width: 400px;
+    margin: 0 auto 36px;
+  }
+
+  .title-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 6px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+  }
+
+  .title-pill:nth-child(3n+1) { color: var(--accent); border-color: rgba(0,220,180,0.25); }
+  .title-pill:nth-child(3n+2) { color: var(--accent2); border-color: rgba(240,165,0,0.2); }
+
+  .start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #050a12;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 30px rgba(0,220,180,0.25);
+  }
+
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(0,220,180,0.4);
+  }
+
+  /* ─── Navigation buttons ─── */
+  #nav-buttons {
+    position: fixed;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    z-index: 50;
+    align-items: center;
+  }
+
+  .nav-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s ease;
+  }
+
+  .nav-btn:hover {
+    background: rgba(0,220,180,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 16px rgba(0,220,180,0.2);
+  }
+
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav-btn:disabled:hover { background: var(--card); border-color: var(--border); color: var(--text); box-shadow: none; }
+
+  .slide-index-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* ─── Keyboard hint ─── */
+  .kbd-hint {
+    position: fixed;
+    bottom: 36px; right: 32px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    opacity: 0.5;
+    z-index: 50;
+  }
+
+  .kbd-hint kbd {
+    border: 1px solid var(--muted);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 9px;
+  }
+
+  /* ─── Animations for slide elements ─── */
+  .slide.active .concept-number { animation: fadeUp 0.5s 0.05s both; }
+  .slide.active .category-tag   { animation: fadeUp 0.5s 0.12s both; }
+  .slide.active .concept-title  { animation: fadeUp 0.55s 0.18s both; }
+  .slide.active .concept-desc   { animation: fadeUp 0.5s 0.28s both; }
+  .slide.active .insight        { animation: fadeUp 0.5s 0.36s both; }
+  .slide.active .formula-card   { animation: fadeIn 0.6s 0.2s both; }
+  .slide.active .title-pretag   { animation: fadeUp 0.5s 0.05s both; }
+  .slide.active h1.title-main   { animation: fadeUp 0.6s 0.15s both; }
+  .slide.active .title-sub      { animation: fadeUp 0.5s 0.28s both; }
+  .slide.active .title-grid     { animation: fadeUp 0.5s 0.38s both; }
+  .slide.active .start-btn      { animation: fadeUp 0.5s 0.5s both; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.96) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<header>
+  <div class="logo">Math × Data Science</div>
+  <div class="slide-counter">Concept <span id="hdr-current">1</span> of <span id="hdr-total">31</span></div>
+</header>
+
+<div id="dot-nav"></div>
+
+<div id="slides-container"></div>
+
+<div id="nav-buttons">
+  <button class="nav-btn" id="btn-prev" title="Previous" disabled>&#8592;</button>
+  <div class="slide-index-text" id="slide-index-text">0 / 30</div>
+  <button class="nav-btn" id="btn-next" title="Next">&#8594;</button>
+</div>
+
+<div class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> to navigate</div>
+
+<script>
+const concepts = [
+  // 0 — Title slide (special)
+  { type: 'title' },
+
+  // 1–30
+  {
+    num: 1, title: 'Mean', titleEm: '',
+    category: 'Descriptive Statistics',
+    desc: 'The arithmetic mean is the sum of all values divided by the count. It is the most basic measure of central tendency used to summarise a dataset.',
+    formula: 'μ = (1/n) Σ xᵢ',
+    vars: [
+      { sym: 'μ', def: 'population mean' },
+      { sym: 'n', def: 'number of observations' },
+      { sym: 'xᵢ', def: 'individual data point' },
+    ],
+    insight: '💡 Sensitive to outliers — one extreme value skews the mean significantly.',
+    icon: 'μ',
+  },
+  {
+    num: 2, title: 'Median', titleEm: '',
+    category: 'Descriptive Statistics',
+    desc: 'The middle value of an ordered dataset. When the dataset has an even number of values, the median is the mean of the two middle values.',
+    formula: 'M = x[(n+1)/2]',
+    vars: [
+      { sym: 'M', def: 'median value' },
+      { sym: 'n', def: 'total observations (sorted)' },
+    ],
+    insight: '💡 Robust to outliers — preferred for skewed distributions like incomes.',
+    icon: 'M',
+  },
+  {
+    num: 3, title: 'Variance', titleEm: '',
+    category: 'Descriptive Statistics',
+    desc: 'Measures the average squared deviation of each data point from the mean. Variance quantifies the spread or dispersion of a dataset.',
+    formula: 'σ² = (1/n) Σ (xᵢ − μ)²',
+    vars: [
+      { sym: 'σ²', def: 'population variance' },
+      { sym: 'μ', def: 'mean of dataset' },
+      { sym: 'xᵢ', def: 'each observation' },
+    ],
+    insight: '💡 Squaring removes negatives and amplifies larger deviations.',
+    icon: 'σ²',
+  },
+  {
+    num: 4, title: 'Standard Deviation', titleEm: '',
+    category: 'Descriptive Statistics',
+    desc: 'The square root of variance. Expressed in the same units as the data, making it more interpretable than variance for understanding spread.',
+    formula: 'σ = √[(1/n) Σ (xᵢ − μ)²]',
+    vars: [
+      { sym: 'σ', def: 'standard deviation' },
+      { sym: 'n', def: 'number of values' },
+      { sym: 'μ', def: 'mean' },
+    ],
+    insight: '💡 ~68% of normal data falls within ±1σ of the mean.',
+    icon: 'σ',
+  },
+  {
+    num: 5, title: 'Probability', titleEm: '',
+    category: 'Probability Theory',
+    desc: 'A number between 0 and 1 expressing the likelihood of an event occurring. The foundation of all statistical and machine learning inference.',
+    formula: 'P(A) = |A| / |Ω|',
+    vars: [
+      { sym: 'P(A)', def: 'probability of event A' },
+      { sym: '|A|', def: 'favourable outcomes' },
+      { sym: '|Ω|', def: 'total sample space' },
+    ],
+    insight: '💡 P(A) + P(Aᶜ) = 1 — probabilities of all outcomes sum to 1.',
+    icon: 'P',
+  },
+  {
+    num: 6, title: "Bayes' Theorem", titleEm: '',
+    category: 'Probability Theory',
+    desc: "Describes how to update the probability of a hypothesis given new evidence. The cornerstone of Bayesian machine learning and inference.",
+    formula: 'P(A|B) = P(B|A)·P(A) / P(B)',
+    vars: [
+      { sym: 'P(A|B)', def: 'posterior probability' },
+      { sym: 'P(B|A)', def: 'likelihood' },
+      { sym: 'P(A)', def: 'prior probability' },
+    ],
+    insight: '💡 Prior × Likelihood ∝ Posterior — update beliefs with evidence.',
+    icon: '∝',
+  },
+  {
+    num: 7, title: 'Normal Distribution', titleEm: '',
+    category: 'Probability Theory',
+    desc: 'A symmetric bell-shaped probability distribution defined by mean and standard deviation. Many natural phenomena approximate normality.',
+    formula: 'f(x) = e^−(x−μ)²/2σ² / (σ√2π)',
+    vars: [
+      { sym: 'μ', def: 'mean (centre)' },
+      { sym: 'σ', def: 'standard deviation (spread)' },
+      { sym: 'e', def: "Euler's number ≈ 2.718" },
+    ],
+    insight: '💡 The 68-95-99.7 rule: 68%, 95%, 99.7% within 1σ, 2σ, 3σ.',
+    icon: '∿',
+  },
+  {
+    num: 8, title: 'Linear Regression', titleEm: '',
+    category: 'Machine Learning',
+    desc: 'Models the linear relationship between a dependent variable and one or more independent variables by fitting a straight line through data points.',
+    formula: 'ŷ = β₀ + β₁x + ε',
+    vars: [
+      { sym: 'β₀', def: 'intercept (bias)' },
+      { sym: 'β₁', def: 'slope (weight)' },
+      { sym: 'ε', def: 'error term' },
+    ],
+    insight: '💡 OLS minimises Σ(yᵢ − ŷᵢ)² — the sum of squared residuals.',
+    icon: '/',
+  },
+  {
+    num: 9, title: 'Correlation', titleEm: '',
+    category: 'Statistics',
+    desc: "Pearson's r measures the linear relationship strength and direction between two variables. Ranges from −1 (perfect negative) to +1 (perfect positive).",
+    formula: 'r = Σ(xᵢ−x̄)(yᵢ−ȳ) / √[Σ(xᵢ−x̄)²·Σ(yᵢ−ȳ)²]',
+    vars: [
+      { sym: 'r', def: 'Pearson correlation coefficient' },
+      { sym: 'x̄, ȳ', def: 'sample means of x and y' },
+    ],
+    insight: '💡 r² (R-squared) tells you the proportion of variance explained.',
+    icon: 'r',
+  },
+  {
+    num: 10, title: 'Covariance', titleEm: '',
+    category: 'Statistics',
+    desc: 'Measures how two variables change together. Positive covariance means they increase together; negative means one rises as the other falls.',
+    formula: 'Cov(X,Y) = (1/n) Σ (xᵢ−μₓ)(yᵢ−μᵧ)',
+    vars: [
+      { sym: 'Cov', def: 'covariance value' },
+      { sym: 'μₓ, μᵧ', def: 'means of X and Y' },
+    ],
+    insight: '💡 Correlation = Cov(X,Y) / (σₓ·σᵧ) — covariance normalised.',
+    icon: 'C',
+  },
+  {
+    num: 11, title: 'Matrix Multiplication', titleEm: '',
+    category: 'Linear Algebra',
+    desc: 'The product of two matrices A (m×n) and B (n×p). Each entry is the dot product of a row from A and a column from B. Essential in neural networks.',
+    formula: '(AB)ᵢⱼ = Σₖ Aᵢₖ · Bₖⱼ',
+    vars: [
+      { sym: 'A', def: 'm × n matrix' },
+      { sym: 'B', def: 'n × p matrix' },
+      { sym: '(AB)ᵢⱼ', def: 'element at row i, col j' },
+    ],
+    insight: '💡 AB ≠ BA — matrix multiplication is not commutative.',
+    icon: '⊗',
+  },
+  {
+    num: 12, title: 'Eigenvalues', titleEm: '& Eigenvectors',
+    category: 'Linear Algebra',
+    desc: 'A vector v is an eigenvector of matrix A if Av = λv. λ is the eigenvalue. Used in PCA, spectral clustering, and graph algorithms.',
+    formula: 'Av = λv',
+    vars: [
+      { sym: 'A', def: 'square matrix' },
+      { sym: 'v', def: 'eigenvector (non-zero)' },
+      { sym: 'λ', def: 'eigenvalue (scalar)' },
+    ],
+    insight: '💡 PCA finds the directions (eigenvectors) of maximum variance.',
+    icon: 'λ',
+  },
+  {
+    num: 13, title: 'Gradient Descent', titleEm: '',
+    category: 'Optimisation',
+    desc: 'An iterative algorithm that minimises a loss function by stepping in the direction of the negative gradient. The engine behind training neural networks.',
+    formula: 'θ := θ − α · ∇L(θ)',
+    vars: [
+      { sym: 'θ', def: 'model parameters' },
+      { sym: 'α', def: 'learning rate' },
+      { sym: '∇L', def: 'gradient of loss L' },
+    ],
+    insight: '💡 Too large α → diverges. Too small α → very slow convergence.',
+    icon: '∇',
+  },
+  {
+    num: 14, title: 'Sigmoid Function', titleEm: '',
+    category: 'Machine Learning',
+    desc: 'Maps any real number to a value between 0 and 1. Used as activation in logistic regression and output layers for binary classification.',
+    formula: 'σ(x) = 1 / (1 + e⁻ˣ)',
+    vars: [
+      { sym: 'σ(x)', def: 'output in range (0, 1)' },
+      { sym: 'e', def: "Euler's number ≈ 2.718" },
+      { sym: 'x', def: 'any real-valued input' },
+    ],
+    insight: '💡 Derivative: σ(x)·(1−σ(x)) — elegant and computationally easy.',
+    icon: 'S',
+  },
+  {
+    num: 15, title: 'Dot Product', titleEm: '',
+    category: 'Linear Algebra',
+    desc: 'The sum of the products of corresponding components of two vectors. Measures the projection of one vector onto another — fundamental to ML models.',
+    formula: 'a · b = Σ aᵢbᵢ = |a||b|cos θ',
+    vars: [
+      { sym: 'aᵢ, bᵢ', def: 'vector components' },
+      { sym: '|a|, |b|', def: 'vector magnitudes' },
+      { sym: 'θ', def: 'angle between vectors' },
+    ],
+    insight: '💡 If a · b = 0, the vectors are orthogonal (perpendicular).',
+    icon: '·',
+  },
+  {
+    num: 16, title: 'Cross-Entropy Loss', titleEm: '',
+    category: 'Machine Learning',
+    desc: 'Measures the difference between predicted probability distribution and true labels. The standard loss for classification tasks in neural networks.',
+    formula: 'L = −Σ yᵢ · log(ŷᵢ)',
+    vars: [
+      { sym: 'yᵢ', def: 'true label (0 or 1)' },
+      { sym: 'ŷᵢ', def: 'predicted probability' },
+      { sym: 'log', def: 'natural logarithm' },
+    ],
+    insight: '💡 Penalises confident wrong predictions far more than uncertain ones.',
+    icon: 'L',
+  },
+  {
+    num: 17, title: 'Log Transform', titleEm: '',
+    category: 'Feature Engineering',
+    desc: 'Applies the logarithm to compress the range of skewed data. Converts multiplicative relationships into additive ones — essential in preprocessing.',
+    formula: "x' = log(x + 1)",
+    vars: [
+      { sym: 'x', def: 'original feature value' },
+      { sym: "+1", def: 'offset to handle zero values' },
+      { sym: "x'", def: 'transformed feature' },
+    ],
+    insight: '💡 Turns exponential growth into a straight line on a log scale.',
+    icon: 'ln',
+  },
+  {
+    num: 18, title: 'Central Limit Theorem', titleEm: '',
+    category: 'Statistics',
+    desc: 'As sample size grows, the distribution of sample means approaches a normal distribution, regardless of the population\'s original shape.',
+    formula: 'X̄ ~ N(μ, σ²/n) as n→∞',
+    vars: [
+      { sym: 'X̄', def: 'sample mean' },
+      { sym: 'μ, σ²', def: 'population mean and variance' },
+      { sym: 'n', def: 'sample size' },
+    ],
+    insight: '💡 Why n ≥ 30 is often cited as "large enough" for normality.',
+    icon: '∞',
+  },
+  {
+    num: 19, title: 'Hypothesis Testing', titleEm: '',
+    category: 'Statistics',
+    desc: 'A formal framework to decide whether observed data provides enough evidence to reject a null hypothesis (H₀) in favour of an alternative (H₁).',
+    formula: 'Z = (X̄ − μ₀) / (σ / √n)',
+    vars: [
+      { sym: 'Z', def: 'test statistic' },
+      { sym: 'μ₀', def: 'hypothesised mean' },
+      { sym: 'σ/√n', def: 'standard error' },
+    ],
+    insight: '💡 Reject H₀ if |Z| > critical value or p-value < α.',
+    icon: 'H',
+  },
+  {
+    num: 20, title: 'P-Value', titleEm: '',
+    category: 'Statistics',
+    desc: 'The probability of observing data at least as extreme as the sample, assuming H₀ is true. Not the probability that H₀ is true.',
+    formula: 'p = P(T ≥ t | H₀ true)',
+    vars: [
+      { sym: 'p', def: 'p-value' },
+      { sym: 'T', def: 'test statistic distribution' },
+      { sym: 't', def: 'observed test statistic' },
+    ],
+    insight: '💡 p < 0.05 means < 5% chance of seeing this data if H₀ were true.',
+    icon: 'p',
+  },
+  {
+    num: 21, title: 'Confidence Intervals', titleEm: '',
+    category: 'Statistics',
+    desc: 'A range of values, derived from sample data, that likely contains the true population parameter with a specified confidence level.',
+    formula: 'CI = X̄ ± z*(σ/√n)',
+    vars: [
+      { sym: 'z*', def: 'critical z-value (e.g. 1.96 for 95%)' },
+      { sym: 'σ/√n', def: 'standard error of the mean' },
+    ],
+    insight: '💡 95% CI: if repeated 100x, ~95 intervals would contain μ.',
+    icon: '[–]',
+  },
+  {
+    num: 22, title: 'Chain Rule', titleEm: '',
+    category: 'Calculus',
+    desc: 'The rule for differentiating composite functions. Backpropagation in neural networks is an application of the chain rule through computational graphs.',
+    formula: 'dz/dx = (dz/dy) · (dy/dx)',
+    vars: [
+      { sym: 'dz/dy', def: 'upstream gradient' },
+      { sym: 'dy/dx', def: 'local gradient' },
+      { sym: 'dz/dx', def: 'accumulated gradient' },
+    ],
+    insight: '💡 Backprop = chain rule applied layer by layer from loss to inputs.',
+    icon: '∂',
+  },
+  {
+    num: 23, title: 'Softmax Function', titleEm: '',
+    category: 'Machine Learning',
+    desc: 'Converts a vector of raw scores (logits) into a probability distribution over classes. Output values are positive and sum to exactly 1.',
+    formula: 'σ(z)ᵢ = eᶻⁱ / Σⱼ eᶻʲ',
+    vars: [
+      { sym: 'zᵢ', def: 'logit score for class i' },
+      { sym: 'eᶻⁱ', def: 'exponentiated logit' },
+      { sym: 'Σⱼ eᶻʲ', def: 'normalisation term' },
+    ],
+    insight: '💡 Amplifies differences between scores — the largest logit dominates.',
+    icon: 'e^z',
+  },
+  {
+    num: 24, title: 'Euclidean Distance', titleEm: '',
+    category: 'Geometry',
+    desc: 'The straight-line distance between two points in n-dimensional space. The default distance metric in k-NN, k-means, and many clustering algorithms.',
+    formula: 'd = √[Σᵢ (aᵢ − bᵢ)²]',
+    vars: [
+      { sym: 'aᵢ, bᵢ', def: 'coordinates of points A and B' },
+      { sym: 'n', def: 'number of dimensions' },
+    ],
+    insight: '💡 Scales poorly in high dimensions — the "curse of dimensionality".',
+    icon: 'd',
+  },
+  {
+    num: 25, title: 'Manhattan Distance', titleEm: '',
+    category: 'Geometry',
+    desc: 'The sum of absolute differences between coordinates. Like navigating city blocks — only horizontal/vertical movement. Robust to high-dimensional data.',
+    formula: 'd = Σᵢ |aᵢ − bᵢ|',
+    vars: [
+      { sym: 'aᵢ, bᵢ', def: 'coordinates in dimension i' },
+      { sym: '|·|', def: 'absolute value' },
+    ],
+    insight: '💡 L1 norm — used in LASSO regularisation for sparse solutions.',
+    icon: 'L1',
+  },
+  {
+    num: 26, title: 'Cosine Similarity', titleEm: '',
+    category: 'Geometry',
+    desc: 'Measures the cosine of the angle between two vectors. Captures directional similarity regardless of magnitude — ideal for text and embedding comparisons.',
+    formula: 'cos(θ) = (A·B) / (|A|·|B|)',
+    vars: [
+      { sym: 'A·B', def: 'dot product of vectors' },
+      { sym: '|A|, |B|', def: 'magnitudes (L2 norms)' },
+      { sym: 'θ', def: 'angle between vectors' },
+    ],
+    insight: '💡 Range [−1, 1]: 1 = identical direction, 0 = orthogonal.',
+    icon: 'cos',
+  },
+  {
+    num: 27, title: 'Entropy', titleEm: '',
+    category: 'Information Theory',
+    desc: 'Measures the average uncertainty or information content in a probability distribution. High entropy = high uncertainty. Used in decision trees and NLP.',
+    formula: 'H(X) = −Σ p(x) log₂ p(x)',
+    vars: [
+      { sym: 'H(X)', def: 'entropy in bits' },
+      { sym: 'p(x)', def: 'probability of event x' },
+      { sym: 'log₂', def: 'logarithm base 2' },
+    ],
+    insight: '💡 A fair coin flip has entropy = 1 bit — maximum uncertainty.',
+    icon: 'H',
+  },
+  {
+    num: 28, title: 'L1 & L2 Regularisation', titleEm: '',
+    category: 'Optimisation',
+    desc: 'Penalty terms added to the loss function to prevent overfitting. L1 (LASSO) promotes sparsity; L2 (Ridge) shrinks all weights smoothly toward zero.',
+    formula: 'L_total = L + λ·||w||₁ or λ·||w||₂²',
+    vars: [
+      { sym: '||w||₁', def: 'L1 norm — sum of |weights|' },
+      { sym: '||w||₂²', def: 'L2 norm — sum of weights²' },
+      { sym: 'λ', def: 'regularisation strength' },
+    ],
+    insight: '💡 L1 → sparse weights (feature selection). L2 → smooth small weights.',
+    icon: 'λw',
+  },
+  {
+    num: 29, title: 'Information Gain', titleEm: '',
+    category: 'Information Theory',
+    desc: 'The reduction in entropy after splitting data on a feature. Decision trees choose splits that maximise information gain to build efficient classifiers.',
+    formula: 'IG = H(parent) − Σ (nᵢ/n)·H(child_i)',
+    vars: [
+      { sym: 'H(parent)', def: 'entropy before split' },
+      { sym: 'H(child_i)', def: 'entropy of i-th child node' },
+      { sym: 'nᵢ/n', def: 'fraction of samples in child' },
+    ],
+    insight: '💡 Maximum IG = splitting perfectly separates classes (H = 0).',
+    icon: 'IG',
+  },
+  {
+    num: 30, title: 'Fourier Transform', titleEm: '',
+    category: 'Signal Processing',
+    desc: 'Decomposes a signal from the time domain into constituent frequencies. Used in audio processing, image compression (JPEG), and time-series feature extraction.',
+    formula: 'F(ω) = ∫ f(t)·e^(−iωt) dt',
+    vars: [
+      { sym: 'F(ω)', def: 'frequency domain representation' },
+      { sym: 'f(t)', def: 'original time-domain signal' },
+      { sym: 'ω', def: 'angular frequency' },
+    ],
+    insight: '💡 FFT (Fast Fourier Transform) computes this in O(n log n) time.',
+    icon: 'F',
+  },
+];
+
+// ── DOM refs ──────────────────────────────────────────────
+const container = document.getElementById('slides-container');
+const dotNav = document.getElementById('dot-nav');
+const progressBar = document.getElementById('progress-bar');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const slideIndexText = document.getElementById('slide-index-text');
+const hdrCurrent = document.getElementById('hdr-current');
+const hdrTotal = document.getElementById('hdr-total');
+
+let current = 0;
+const total = concepts.length; // 31 including title
+hdrTotal.textContent = total;
+
+// ── Build slides ──────────────────────────────────────────
+concepts.forEach((c, i) => {
+  const slide = document.createElement('div');
+  slide.className = 'slide' + (i === 0 ? ' active' : '');
+  slide.dataset.index = i;
+
+  if (c.type === 'title') {
+    slide.innerHTML = `
+      <div class="slide-inner full-width">
+        <div class="title-slide-inner">
+          <div class="title-pretag">A Visual Reference</div>
+          <h1 class="title-main"><em>30 Math</em> Concepts<br>in Data Science</h1>
+          <p class="title-sub">From descriptive statistics to neural network optimisation — the essential mathematics powering modern data science.</p>
+          <div class="title-grid">
+            ${['Mean','Variance','Bayes','Entropy','PCA','Gradient','Sigmoid','Softmax','Fourier','CLT',
+               'p-value','Covariance','Eigenvalue','Dot Product','Regression','Regularise','Correlation','Cosine','Cross-Entropy','Chain Rule',
+               'Matrix','Probability','Normal Dist','Median','Log','Confidence','Hypothesis','IG','Manhattan','Euclidean'].map(t =>
+              `<div class="title-pill">${t}</div>`).join('')}
+          </div>
+          <button class="start-btn" onclick="goTo(1)">Begin Exploring →</button>
+        </div>
+      </div>`;
+  } else {
+    const varsHtml = c.vars.map(v =>
+      `<li><span class="var-sym">${v.sym}</span><span class="var-def">${v.def}</span></li>`
+    ).join('');
+    slide.innerHTML = `
+      <div class="slide-inner">
+        <div class="slide-left">
+          <div class="concept-number">Concept ${String(c.num).padStart(2,'0')}</div>
+          <div class="category-tag">${c.category}</div>
+          <h1 class="concept-title">${c.titleEm ? c.title + ' <em>' + c.titleEm + '</em>' : c.title}</h1>
+          <p class="concept-desc">${c.desc}</p>
+          <div class="insight">${c.insight}</div>
+        </div>
+        <div class="slide-right">
+          <div class="formula-card">
+            <div class="formula-label">Formula / Definition</div>
+            <div class="formula">${c.formula}</div>
+            <ul class="var-list">${varsHtml}</ul>
+            <div class="big-icon">${c.icon}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  container.appendChild(slide);
+
+  // Dot
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (i === 0 ? ' active' : '');
+  dot.title = c.type === 'title' ? 'Intro' : `${c.num}. ${c.title}`;
+  dot.addEventListener('click', () => goTo(i));
+  dotNav.appendChild(dot);
+});
+
+function goTo(idx) {
+  if (idx < 0 || idx >= total || idx === current) return;
+
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.dot');
+
+  // 1. Cache the outgoing index to preserve its state for the asynchronous callback
+  const previousIndex = current;
+
+  // Exit current
+  slides[previousIndex].classList.add('exit-up');
+  setTimeout(() => {
+    // 2. Reference the cached index, not the mutated global variable
+    slides[previousIndex].classList.remove('active', 'exit-up');
+  }, 400);
+
+  // 3. Mutate the global state
+  current = idx;
+
+  // Enter new
+  requestAnimationFrame(() => {
+    slides[current].classList.add('active');
+  });
+
+  // Update dots
+  dots.forEach((d, i) => d.classList.toggle('active', i === current));
+
+  // Update progress
+  const pct = current === 0 ? 0 : (current / (total - 1)) * 100;
+  progressBar.style.width = pct + '%';
+
+  // Update controls
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === total - 1;
+  slideIndexText.textContent = current === 0 ? '0 / 30' : `${current} / 30`;
+  hdrCurrent.textContent = current + 1;
+}
+btnPrev.addEventListener('click', () => goTo(current - 1));
+btnNext.addEventListener('click', () => goTo(current + 1));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+  if (e.key === 'Home') goTo(0);
+  if (e.key === 'End') goTo(total - 1);
+});
+
+// Touch/swipe support
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) dx < 0 ? goTo(current + 1) : goTo(current - 1);
+});
+</script>
+</body>
+</html>
